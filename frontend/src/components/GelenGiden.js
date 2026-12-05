@@ -66,6 +66,10 @@ function aciklamaFmt(h) {
   return h?.islemi_yapan || 'Eski kayıt';
 }
 
+function yuzdeYaz(value) {
+  return Number(value || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function fiyatFmt(value) {
   return `₺${Number(value || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -226,7 +230,9 @@ export default function GelenGiden({ secilenSube, yenile, onHareket, ay, yil, do
   const gelenDegeri = Number(seciliUrun?.gelen_deger ?? (Number(seciliUrun?.gelen || 0) * seciliFiyat));
   const kullanilanDeger = Number(seciliUrun?.kullanilan_deger ?? (Number(seciliUrun?.giden || 0) * seciliFiyat));
   const guncelDeger = Number(seciliUrun?.toplam_deger ?? (Number(seciliUrun?.guncel_stok || 0) * seciliFiyat));
-  const urunKullanimYuzdesi = ciro > 0 ? Math.round((kullanilanDeger / ciro) * 100) : null;
+  // Ham oran yalnızca gösterim için; renk eskisi gibi yuvarlanmış değere göre.
+  const urunKullanimHam = ciro > 0 ? (kullanilanDeger / ciro) * 100 : null;
+  const urunKullanimYuzdesi = urunKullanimHam === null ? null : Math.round(urunKullanimHam);
   const urunKullanimRengi = urunKullanimYuzdesi === null ? '#94a3b8'
     : urunKullanimYuzdesi <= 10 ? '#059669'
     : urunKullanimYuzdesi <= 20 ? '#d97706'
@@ -559,7 +565,7 @@ export default function GelenGiden({ secilenSube, yenile, onHareket, ay, yil, do
               <div className="detail-value-usage-head">
                 <span>Kullanım %</span>
                 <strong style={{ color: urunKullanimRengi }}>
-                  {urunKullanimYuzdesi === null ? '—' : `%${urunKullanimYuzdesi}`}
+                  {urunKullanimYuzdesi === null ? '—' : `%${yuzdeYaz(urunKullanimHam)}`}
                 </strong>
               </div>
               <div className="product-usage-track">

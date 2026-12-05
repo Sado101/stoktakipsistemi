@@ -472,7 +472,7 @@ def _cell_xml(ref, cell):
 def _styles_xml():
     return """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;₺&quot;#,##0.00;[Red](&quot;₺&quot;#,##0.00);-"/><numFmt numFmtId="165" formatCode="0.0%;[Red](0.0%);-"/><numFmt numFmtId="166" formatCode="#,##0.00;[Red](#,##0.00);-"/></numFmts>
+  <numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;₺&quot;#,##0.00;[Red](&quot;₺&quot;#,##0.00);-"/><numFmt numFmtId="165" formatCode="0.00%;[Red](0.00%);-"/><numFmt numFmtId="166" formatCode="#,##0.00;[Red](#,##0.00);-"/></numFmts>
   <fonts count="13">
     <font><sz val="10"/><color rgb="FF1B2B26"/><name val="Aptos"/></font>
     <font><b/><sz val="20"/><color rgb="FFFFFFFF"/><name val="Aptos Display"/></font>

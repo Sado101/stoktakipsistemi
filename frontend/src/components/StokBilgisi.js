@@ -9,6 +9,8 @@ const KAT = {
   ekmek: 'Ekmek', tatli: 'Tatlı', kuru_gida: 'Kuru Gıda', manav: 'Manav', diger: 'Diğer'
 };
 
+const yuzdeYaz = (value) => Number(value || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export default function StokBilgisi({ secilenSube, yenile, ay, yil, donemAcik, onKilitAc, onNotify }) {
   const now = new Date();
   const ayKapaliHam = yil < now.getFullYear() || (yil === now.getFullYear() && ay < now.getMonth() + 1);
@@ -87,17 +89,23 @@ const ayKapali = ayKapaliHam && !donemAcik;
     ? (parseFloat(ciro) / parseInt(adisyon)).toLocaleString('tr-TR', { minimumFractionDigits: 2 })
     : null;
   const toplamKullanilanDeger = urunler.reduce((acc, u) => acc + Number(u.kullanilan_deger ?? (u.giden * u.fiyat)), 0);
-  const kullanimYuzdesi = ciro && parseFloat(ciro) > 0
-    ? Math.round((toplamKullanilanDeger / parseFloat(ciro)) * 100)
+  // Ham oran yalnızca gösterim için; renk/etiket eskisi gibi yuvarlanmış değere göre.
+  const kullanimHam = ciro && parseFloat(ciro) > 0
+    ? (toplamKullanilanDeger / parseFloat(ciro)) * 100
     : null;
+  const kullanimYuzdesi = kullanimHam === null ? null : Math.round(kullanimHam);
   const kullanimRenk = kullanimYuzdesi === null ? '#94a3b8'
     : kullanimYuzdesi <= 36 ? '#059669'
     : kullanimYuzdesi <= 38 ? '#d97706'
     : '#dc2626';
   const ciroSayisi = ciro ? parseFloat(ciro) : 0;
-  const urunKullanimYuzdesi = (u) => ciroSayisi > 0
-    ? Math.round((Number(u.kullanilan_deger ?? (u.giden * u.fiyat)) / ciroSayisi) * 100)
+  const urunKullanimHam = (u) => ciroSayisi > 0
+    ? (Number(u.kullanilan_deger ?? (u.giden * u.fiyat)) / ciroSayisi) * 100
     : null;
+  const urunKullanimYuzdesi = (u) => {
+    const ham = urunKullanimHam(u);
+    return ham === null ? null : Math.round(ham);
+  };
   const urunKullanimRenk = (oran) => oran === null ? '#94a3b8'
     : oran <= 10 ? '#059669'
     : oran <= 20 ? '#d97706'
@@ -209,7 +217,7 @@ const ayKapali = ayKapaliHam && !donemAcik;
           <div className="stat-card" style={{ '--accent': kullanimRenk }}>
             <div className="stat-label">Kullanım %</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, marginTop: 4 }}>
-              <div className="stat-value" style={{ color: kullanimRenk }}>%{kullanimYuzdesi}</div>
+              <div className="stat-value" style={{ color: kullanimRenk }}>%{yuzdeYaz(kullanimHam)}</div>
               <div style={{ fontSize: 11, fontWeight: 500, color: kullanimRenk, marginBottom: 3 }}>
                 {kullanimYuzdesi <= 36 ? 'Normal' : kullanimYuzdesi <= 38 ? 'Dikkat' : 'Yüksek'}
               </div>
@@ -337,7 +345,7 @@ const ayKapali = ayKapaliHam && !donemAcik;
                         return (
                           <div className="product-usage-cell">
                             <div className="product-usage-head">
-                              <span style={{ color: renk }}>{oran === null ? '—' : `%${oran}`}</span>
+                              <span style={{ color: renk }}>{oran === null ? '—' : `%${yuzdeYaz(urunKullanimHam(u))}`}</span>
                             </div>
                             <div className="product-usage-track">
                               <div style={{ width: `${Math.min(oran ?? 0, 100)}%`, background: renk }} />
@@ -396,7 +404,7 @@ const ayKapali = ayKapaliHam && !donemAcik;
                     <div className="mobile-stock-usage">
                       <div className="mobile-stock-usage-head">
                         <span>Kullanım %</span>
-                        <strong style={{ color: renk }}>{oran === null ? '—' : `%${oran}`}</strong>
+                        <strong style={{ color: renk }}>{oran === null ? '—' : `%${yuzdeYaz(urunKullanimHam(u))}`}</strong>
                       </div>
                       <div className="product-usage-track">
                         <div style={{ width: `${Math.min(oran ?? 0, 100)}%`, background: renk }} />
