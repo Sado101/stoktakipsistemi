@@ -26,7 +26,7 @@ def get_stok_ozet():
         query = query.filter(
             (Urun.ad.ilike(f'%{q}%')) | (Urun.urun_id.ilike(f'%{q}%'))
         )
-    urunler = query.all()
+    urunler = query.order_by(Urun.sube_id.asc(), Urun.sira.asc(), Urun.id.asc()).all()
     return jsonify([u.to_dict(ay=ay, yil=yil) for u in urunler])
 
 @stok_bp.route('/toplam', methods=['GET'])

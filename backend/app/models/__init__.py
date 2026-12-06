@@ -84,6 +84,7 @@ class Urun(db.Model):
     sube_id = db.Column(db.Integer, db.ForeignKey('subeler.id'), nullable=False)
     devreden_stok = db.Column(db.Float, nullable=False, default=0.0)
     devreden_birim_fiyat = db.Column(db.Float, nullable=True)
+    sira = db.Column(db.Integer, nullable=True)
     hareketler = db.relationship('StokHareketi', backref='urun', lazy=True)
 
     __table_args__ = (db.UniqueConstraint('sube_id', 'urun_id', name='uq_urun_sube_urun_id'),)

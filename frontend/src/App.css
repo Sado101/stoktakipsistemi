@@ -4266,3 +4266,13 @@ tbody tr:hover {
   .employee-row .btn { grid-column: 2 / -1; }
   .employee-login-card { padding: 25px 20px; }
 }
+.product-order-settings { padding: 14px 22px; }
+.product-order-hint { margin: 4px 0 14px; color: #64748b; font-size: 13px; }
+.product-order-list { display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; }
+.product-order-row { display: grid; grid-template-columns: 32px minmax(0,1fr) auto auto auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e5e9ed; border-radius: 10px; }
+.product-order-row .btn-sm { padding: 6px 9px; }
+.product-order-no { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e8f4ec; color: #2f6b45; font-weight: 800; font-size: 12px; }
+.product-order-name { min-width: 0; }
+.product-order-name strong, .product-order-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-order-name small { margin-top: 2px; color: #7b8794; font-size: 11px; }
+.product-order-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }

@@ -6,6 +6,7 @@ import StokDuzenleme from './components/StokDuzenleme';
 import GelenGiden from './components/GelenGiden';
 import Arsiv from './components/Arsiv';
 import SubeAyarlari from './components/SubeAyarlari';
+import UrunSiralama from './components/UrunSiralama';
 import CalisanGirisi from './components/CalisanGirisi';
 import CalisanYonetimi from './components/CalisanYonetimi';
 import IslemGecmisi from './components/IslemGecmisi';
@@ -474,9 +475,12 @@ export default function App() {
               onConfirm={onayIste}
             />
             <CalisanYonetimi subeId={ayarlarSubeId || Number(secilenSube) || subeler[0]?.id || null} onNotify={bildir} onConfirm={onayIste} />
+            <UrunSiralama subeId={ayarlarSubeId || Number(secilenSube) || subeler[0]?.id || null} onNotify={bildir} />
           </>}
-          {sayfa === 'sube-ayarlari' && kullanici.role === 'sube' &&
-            <CalisanYonetimi subeId={kullanici.sube_id} aktifCalisanId={kullanici.employee_id} onNotify={bildir} onConfirm={onayIste} />}
+          {sayfa === 'sube-ayarlari' && kullanici.role === 'sube' && <>
+            <CalisanYonetimi subeId={kullanici.sube_id} aktifCalisanId={kullanici.employee_id} onNotify={bildir} onConfirm={onayIste} />
+            <UrunSiralama subeId={kullanici.sube_id} onNotify={bildir} />
+          </>}
           {sayfa === 'islem-gecmisi' && kullanici.role === 'admin' && <IslemGecmisi secilenSube={secilenSube} onNotify={bildir} />}
         </div>
       </main>

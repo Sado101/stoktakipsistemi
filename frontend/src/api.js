@@ -53,6 +53,7 @@ export const api = {
   getUrunler: (params = {}) => { const q = new URLSearchParams(params).toString(); return req(`/urunler/${q ? '?' + q : ''}`); },
   createUrun: (data) => req('/urunler/', { method: 'POST', body: JSON.stringify(data) }),
   updateUrun: (id, data) => req(`/urunler/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  updateUrunSiralama: (subeId, urunIdleri) => req('/urunler/siralama', { method: 'PUT', body: JSON.stringify({ sube_id: subeId, urun_idleri: urunIdleri }) }),
   deleteUrun: (id) => req(`/urunler/${id}`, { method: 'DELETE' }),
 
   getStokOzet: (params = {}) => { const q = new URLSearchParams(params).toString(); return req(`/stok/ozet${q ? '?' + q : ''}`); },

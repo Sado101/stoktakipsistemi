@@ -376,7 +376,7 @@ def export_arsiv_excel():
     else:
         ciro_query = ciro_query.filter_by(sube_id=None)
 
-    urunler = urun_query.order_by(Urun.kategori.asc(), Urun.ad.asc()).all()
+    urunler = urun_query.order_by(Urun.sube_id.asc(), Urun.sira.asc(), Urun.id.asc()).all()
     hareketler = hareket_query.order_by(StokHareketi.tarih.asc(), StokHareketi.id.asc()).all()
     ciro_kayit = ciro_query.first()
 

@@ -141,6 +141,8 @@ def _migrate_db():
         "UPDATE stok_hareketleri SET birim_fiyat = (SELECT fiyat FROM urunler WHERE urunler.id = stok_hareketleri.urun_id) WHERE birim_fiyat IS NULL",
         "ALTER TABLE urunler ADD COLUMN devreden_birim_fiyat FLOAT",
         "UPDATE urunler SET devreden_birim_fiyat = fiyat WHERE devreden_birim_fiyat IS NULL OR devreden_birim_fiyat <= 0",
+        "ALTER TABLE urunler ADD COLUMN sira INTEGER",
+        "UPDATE urunler SET sira = id WHERE sira IS NULL",
     ]
     with db.engine.connect() as conn:
         for sql in migrations:
@@ -166,6 +168,8 @@ def _migrate_postgres_db():
         "ALTER TABLE urunler DROP CONSTRAINT IF EXISTS urunler_urun_id_key",
         "DROP INDEX IF EXISTS ix_urunler_urun_id",
         "CREATE UNIQUE INDEX IF NOT EXISTS uq_urun_sube_urun_id ON urunler (sube_id, urun_id)",
+        "ALTER TABLE urunler ADD COLUMN IF NOT EXISTS sira INTEGER",
+        "UPDATE urunler SET sira = id WHERE sira IS NULL",
     ]
     with db.engine.connect() as conn:
         if db.engine.dialect.name == 'postgresql':

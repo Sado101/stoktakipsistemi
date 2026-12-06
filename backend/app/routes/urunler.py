@@ -39,7 +39,7 @@ def get_urunler():
         query = query.filter(
             (Urun.ad.ilike(f'%{q}%')) | (Urun.urun_id.ilike(f'%{q}%'))
         )
-    urunler = query.all()
+    urunler = query.order_by(Urun.sube_id.asc(), Urun.sira.asc(), Urun.id.asc()).all()
     return jsonify([u.to_dict() for u in urunler])
 
 
@@ -89,6 +89,8 @@ def create_urun():
     if engel:
         return engel
 
+    # Yeni ürün, şubesinin listesinde en sona eklenir.
+    son_sira = db.session.query(db.func.max(Urun.sira)).filter(Urun.sube_id == sube_id).scalar()
     urun = Urun(
         urun_id=urun_id,
         ad=ad,
@@ -96,7 +98,8 @@ def create_urun():
         kategori=kategori,
         sube_id=sube_id,
         devreden_stok=devreden_stok,
-        devreden_birim_fiyat=fiyat
+        devreden_birim_fiyat=fiyat,
+        sira=(son_sira or 0) + 1
     )
     db.session.add(urun)
     islem_kaydet(sube_id, 'Ürün eklendi', 'Ürün', f'{ad} · Barkod: {urun_id} · Devreden stok: {devreden_stok:g}')
@@ -182,6 +185,36 @@ def delete_urun(id):
     db.session.delete(urun)
     db.session.commit()
     return jsonify({'message': 'Silindi'})
+
+
+@urunler_bp.route('/siralama', methods=['PUT'])
+@login_required
+def update_siralama():
+    """Bir şubenin ürün sırasını kaydeder. Yalnızca 'sira' alanı değişir."""
+    data, hata = json_body()
+    if hata:
+        return hata
+    sube_id, hata = parse_int(data.get('sube_id'), 'sube_id', required=True, min_value=1)
+    if hata:
+        return hata
+    engel = stok_islem_izni(sube_id)
+    if engel:
+        return engel
+
+    sirali_idler = data.get('urun_idleri')
+    if not isinstance(sirali_idler, list) or not all(isinstance(i, int) and not isinstance(i, bool) for i in sirali_idler):
+        return bad_request('urun_idleri bir sayı listesi olmalı')
+
+    urunler = {u.id: u for u in Urun.query.filter_by(sube_id=sube_id).all()}
+    # Eksik/fazla/tekrarlı liste kabul edilmez; böylece yarım sıra kaydedilemez.
+    if len(sirali_idler) != len(urunler) or set(sirali_idler) != set(urunler):
+        return bad_request('Liste, şubedeki tüm ürünleri birer kez içermeli. Sayfayı yenileyip tekrar deneyin.')
+
+    for sira, urun_id in enumerate(sirali_idler, start=1):
+        urunler[urun_id].sira = sira
+    islem_kaydet(sube_id, 'Ürün sırası değişti', 'Ürün', f'{len(sirali_idler)} ürünün sırası güncellendi')
+    db.session.commit()
+    return jsonify({'message': 'Sıralama kaydedildi'})
 
 
 @urunler_bp.route('/kategoriler', methods=['GET'])
