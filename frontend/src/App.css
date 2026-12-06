@@ -4269,8 +4269,11 @@ tbody tr:hover {
 .product-order-settings { padding: 14px 22px; }
 .product-order-hint { margin: 4px 0 14px; color: #64748b; font-size: 13px; }
 .product-order-list { display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; }
-.product-order-row { display: grid; grid-template-columns: 32px minmax(0,1fr) auto auto auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e5e9ed; border-radius: 10px; }
-.product-order-row .btn-sm { padding: 6px 9px; }
+.product-order-row { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e5e9ed; border-radius: 10px; background: #fff; user-select: none; -webkit-user-select: none; }
+.product-order-row.dragging { border: 1.5px dashed #3d7b54; background: #f1f8f3; opacity: .8; }
+.product-order-handle { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #7b8794; cursor: grab; touch-action: none; }
+.product-order-handle:hover { background: #f1f5f9; color: #38634a; }
+.product-order-row.dragging .product-order-handle { cursor: grabbing; color: #38634a; }
 .product-order-no { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e8f4ec; color: #2f6b45; font-weight: 800; font-size: 12px; }
 .product-order-name { min-width: 0; }
 .product-order-name strong, .product-order-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

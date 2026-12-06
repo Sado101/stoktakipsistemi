@@ -1,20 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
-import { ArrowDown, ArrowUp, ChevronsUp, ListOrdered } from 'lucide-react';
+import { GripVertical, ListOrdered } from 'lucide-react';
 
-// Şubenin ürün sırasını ayarlar. Yalnızca görünüm sırası değişir; stok/fiyat etkilenmez.
+// Şubenin ürün sırasını sürükle-bırak ile ayarlar. Yalnızca görünüm sırası değişir; stok/fiyat etkilenmez.
 export default function UrunSiralama({ subeId, onNotify }) {
   const [acik, setAcik] = useState(false);
   const [urunler, setUrunler] = useState([]);
   const [ilkSira, setIlkSira] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [islemde, setIslemde] = useState(false);
+  const [suruklenenId, setSuruklenenId] = useState(null);
+  const listeRef = useRef(null);
+  const urunlerRef = useRef([]);
+  const suruklemeTemizle = useRef(null);
+
+  const listeyiAyarla = (liste) => {
+    urunlerRef.current = liste;
+    setUrunler(liste);
+  };
 
   const getir = useCallback(async () => {
     if (!subeId) return;
     setYukleniyor(true);
     try {
       const data = await api.getUrunler({ sube_id: subeId });
+      urunlerRef.current = data;
       setUrunler(data);
       setIlkSira(data.map(u => u.id));
     } catch (e) {
@@ -25,17 +35,54 @@ export default function UrunSiralama({ subeId, onNotify }) {
   }, [subeId, onNotify]);
 
   useEffect(() => { if (acik) getir(); }, [acik, getir]);
+  useEffect(() => () => suruklemeTemizle.current?.(), []);
 
   const degisti = urunler.some((u, i) => u.id !== ilkSira[i]);
 
-  const tasi = (index, hedef) => {
-    if (hedef < 0 || hedef >= urunler.length || hedef === index) return;
-    setUrunler(liste => {
-      const yeni = [...liste];
-      const [urun] = yeni.splice(index, 1);
+  const suruklemeBaslat = (e, id) => {
+    if (islemde || !listeRef.current) return;
+    e.preventDefault();
+    const liste = listeRef.current;
+    let sonY = e.clientY;
+    setSuruklenenId(id);
+
+    // Parmağın/imlecin altındaki satırın yerine taşı.
+    const yerlestir = () => {
+      const satirlar = [...liste.querySelectorAll('[data-urun-id]')];
+      const hedef = satirlar.findIndex(s => {
+        const r = s.getBoundingClientRect();
+        return sonY >= r.top && sonY < r.bottom;
+      });
+      const mevcut = urunlerRef.current.findIndex(u => u.id === id);
+      if (hedef === -1 || mevcut === -1 || hedef === mevcut) return;
+      const yeni = [...urunlerRef.current];
+      const [urun] = yeni.splice(mevcut, 1);
       yeni.splice(hedef, 0, urun);
-      return yeni;
-    });
+      listeyiAyarla(yeni);
+    };
+
+    const hareket = (ev) => { sonY = ev.clientY; yerlestir(); };
+    // Liste uzunsa kenara yaklaşınca kendiliğinden kaydır.
+    const kaydirici = window.setInterval(() => {
+      const r = liste.getBoundingClientRect();
+      if (sonY < r.top + 40) liste.scrollTop -= 12;
+      else if (sonY > r.bottom - 40) liste.scrollTop += 12;
+      else return;
+      yerlestir();
+    }, 16);
+
+    const bitir = () => {
+      window.clearInterval(kaydirici);
+      document.removeEventListener('pointermove', hareket);
+      document.removeEventListener('pointerup', bitir);
+      document.removeEventListener('pointercancel', bitir);
+      suruklemeTemizle.current = null;
+      setSuruklenenId(null);
+    };
+    suruklemeTemizle.current = bitir;
+    document.addEventListener('pointermove', hareket);
+    document.addEventListener('pointerup', bitir);
+    document.addEventListener('pointercancel', bitir);
   };
 
   const kaydet = async () => {
@@ -53,7 +100,7 @@ export default function UrunSiralama({ subeId, onNotify }) {
 
   const vazgec = () => {
     const konum = new Map(ilkSira.map((id, i) => [id, i]));
-    setUrunler(liste => [...liste].sort((a, b) => konum.get(a.id) - konum.get(b.id)));
+    listeyiAyarla([...urunler].sort((a, b) => konum.get(a.id) - konum.get(b.id)));
   };
 
   if (!subeId) return null;
@@ -69,23 +116,28 @@ export default function UrunSiralama({ subeId, onNotify }) {
         <>
           <p className="product-order-hint">
             Ürünlerin Stok, Hareketler, Ürünler ekranlarında ve Excel raporunda hangi sırayla görüneceğini belirleyin.
-            Okları kullanıp düzenledikten sonra Kaydet'e basın.
+            Sağdaki tutamaçtan tutup ürünü istediğiniz yere sürükleyin, sonra Kaydet'e basın.
           </p>
 
           {yukleniyor && <div className="empty-state">Yükleniyor...</div>}
           {!yukleniyor && urunler.length === 0 && <div className="empty-state">Bu şubede ürün yok.</div>}
 
-          <div className="product-order-list">
+          <div className="product-order-list" ref={listeRef}>
             {!yukleniyor && urunler.map((u, i) => (
-              <div className="product-order-row" key={u.id}>
+              <div className={`product-order-row ${suruklenenId === u.id ? 'dragging' : ''}`} key={u.id} data-urun-id={u.id}>
                 <span className="product-order-no">{i + 1}</span>
                 <span className="product-order-name">
                   <strong>{u.ad}</strong>
                   <small>{u.urun_id}</small>
                 </span>
-                <button type="button" className="btn btn-secondary btn-sm" disabled={islemde || i === 0} onClick={() => tasi(i, 0)} title="En üste taşı" aria-label="En üste taşı"><ChevronsUp size={16} /></button>
-                <button type="button" className="btn btn-secondary btn-sm" disabled={islemde || i === 0} onClick={() => tasi(i, i - 1)} title="Yukarı taşı" aria-label="Yukarı taşı"><ArrowUp size={16} /></button>
-                <button type="button" className="btn btn-secondary btn-sm" disabled={islemde || i === urunler.length - 1} onClick={() => tasi(i, i + 1)} title="Aşağı taşı" aria-label="Aşağı taşı"><ArrowDown size={16} /></button>
+                <span
+                  className="product-order-handle"
+                  onPointerDown={e => suruklemeBaslat(e, u.id)}
+                  title="Sürükleyerek taşı"
+                  aria-label={`${u.ad} ürününü sürükleyerek taşı`}
+                >
+                  <GripVertical size={20} />
+                </span>
               </div>
             ))}
           </div>
